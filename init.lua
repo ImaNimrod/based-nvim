@@ -120,6 +120,10 @@ vim.keymap.set("v", "K", ":m '<-2<CR>gv=gv")
 vim.keymap.set("v", "<", "<gv")
 vim.keymap.set("v", ">", ">gv")
 
+-- move between buffers
+vim.keymap.set("n", "<S-l>", "<cmd>bnext<CR>")
+vim.keymap.set("n", "<S-h>", "<cmd>bprevious<CR>")
+
 -- split management
 vim.keymap.set("n", "<C-h>", "<C-w>h")
 vim.keymap.set("n", "<C-j>", "<C-w>j")
@@ -132,6 +136,15 @@ vim.keymap.set("n", "<leader>sx", "<cmd>close<CR>")
 -- yank to system clipboard
 vim.keymap.set({ "n", "v", "x" }, "<leader>y", '"+y<CR>')
 vim.keymap.set({ "n", "v", "x" }, "<leader>d", '"+d<CR>')
+
+-- copy current file path
+vim.keymap.set("n", "<leader>yp", function()
+    vim.fn.setreg("+", vim.fn.expand("%:p"))
+end)
+
+vim.keymap.set("n", "<leader>yr", function()
+    vim.fn.setreg("+", vim.fn.expand("%"))
+end)
 
 -- clear text highlighting
 vim.keymap.set("n", "<leader>nh", "<cmd>nohl<CR>")
@@ -161,13 +174,19 @@ end)
 vim.keymap.set("n", "<leader>e", "<cmd>NvimTreeToggle<CR>")
 
 -- telescope
-vim.keymap.set("n", "<leader>ff", "<cmd>lua require'telescope.builtin'.find_files(require('telescope.themes').get_dropdown({ previewer = false }))<CR>")
-vim.keymap.set("n", "<leader>fg", "<cmd>Telescope live_grep<CR>")
+local builtin = require("telescope.builtin")
+
+vim.keymap.set("n", "<leader>fb", builtin.buffers)
+vim.keymap.set("n", "<leader>fc", builtin.git_commits)
+vim.keymap.set("n", "<leader>ff", builtin.find_files)
+vim.keymap.set("n", "<leader>fg", builtin.live_grep)
+vim.keymap.set("n", "<leader>fw", builtin.grep_string)
 
 -- treeshitter auto highlighting and auto indenting
-vim.api.nvim_create_autocmd('FileType', {
-    pattern = { 'c', 'lua' },
-    callback = function() vim.treesitter.start() end,
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = { "c", "lua", "rust" },
+    callback = function()
+        vim.treesitter.start()
+        vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    end,
 })
-
-vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
